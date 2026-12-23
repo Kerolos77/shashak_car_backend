@@ -45,10 +45,16 @@ private function findUserByPhone($phone)
     $digits = preg_replace('/[^0-9]/', '', (string) $phone);
     $lastDigits = strlen($digits) >= 9 ? substr($digits, -9) : $digits;
 
-    return User::where('phone_number', $phone)
-        ->orWhere('phone_number', $digits)
-        ->orWhere('phone_number', '+' . $digits)
-        ->orWhere('phone_number', 'like', '%' . $lastDigits)
+    return User::where(function ($query) use ($phone, $digits, $lastDigits) {
+            $query->where('phone_number', $phone);
+            if (!empty($digits)) {
+                $query->orWhere('phone_number', $digits)
+                    ->orWhere('phone_number', '+' . $digits);
+            }
+            if (!empty($lastDigits)) {
+                $query->orWhere('phone_number', 'like', '%' . $lastDigits);
+            }
+        })
         ->with('profile')
         ->first();
 }

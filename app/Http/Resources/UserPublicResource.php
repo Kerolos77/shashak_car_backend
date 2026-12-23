@@ -19,6 +19,32 @@ class UserPublicResource extends JsonResource
             return [];
         }
 
+        $isDeleted = method_exists($this->resource, 'trashed') && $this->resource->trashed();
+        if ($isDeleted) {
+            return [
+                'id'            => $this->id,
+                'name'          => $this->name ?: 'Deleted User #' . $this->id,
+                'phone'         => '',
+                'image'         => '',
+                'country_id'    => $this->country_id ?? '',
+                'city'          => $this->city_id ?? '',
+                'driver_status' => '',
+                'is_driver'     => $this->profile != null ? 1 : 0,
+                'is_online'     => 0,
+                'service_id'    => 0,
+                'cash_restriction_seconds_remaining' => 0,
+                'is_vip'        => false,
+                'vip_theme'     => [
+                    'is_vip'          => false,
+                    'badge_title'     => null,
+                    'primary_color'   => '#D4AF37',
+                    'gradient_colors' => ['#1A1A1A', '#D4AF37'],
+                    'show_gold_frame' => false,
+                ],
+                'active_package' => null,
+            ];
+        }
+
         return [
             'id'            => $this->id,
             'name'          => $this->name,

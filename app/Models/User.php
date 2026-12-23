@@ -215,7 +215,7 @@ class User extends Authenticatable implements HasLocalePreference
 
     public function referrer()
     {
-        return $this->belongsTo(User::class, 'referred_by');
+        return $this->belongsTo(User::class, 'referred_by')->withTrashed();
     }
 
     public function referrals()

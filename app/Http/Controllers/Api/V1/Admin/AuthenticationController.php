@@ -199,4 +199,27 @@ class AuthenticationController extends Controller
     {
         return response()->json(Caption::with('service')->where('lang', '=', request()->header('lang'))->get());
     }
+
+    public function deleteAccount(Request $request, \App\Services\AccountDeletionService $accountDeletionService)
+    {
+        $user = Auth::user();
+        if (!$user) {
+            return Resp(null, __('messages.unauthenticated'), 401, false);
+        }
+
+        $reason = $request->input('reason');
+
+        $blocker = $accountDeletionService->checkEligibility($user);
+        if ($blocker !== null) {
+            return Resp(null, $blocker, 422, false);
+        }
+
+        try {
+            $accountDeletionService->deleteAccount($user, 'app', is_string($reason) ? $reason : null);
+            return Resp(null, 'تم حذف حسابك بنجاح. تم إخفاء بياناتك الشخصية مع الاحتفاظ بالسجلات المالية والتشغيلية المطلوبة قانونياً.', 200, true);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error("Account deletion failed for user {$user->id}: " . $e->getMessage());
+            return Resp(null, 'حدث خطأ أثناء حذف الحساب. يرجى المحاولة مرة أخرى.', 500, false);
+        }
+    }
 }

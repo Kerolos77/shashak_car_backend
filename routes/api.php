@@ -114,6 +114,7 @@ Route::group(['prefix' => 'v1', 'as' => 'api.', 'middleware' => ['auth:sanctum']
         Route::get('toggle_online/{online?}', [AuthenticationController::class, 'toggle_online']);
         Route::get('profile', [AuthenticationController::class, 'profile']);
         Route::post('profile/update', [AuthenticationController::class, 'profile_update']);
+        Route::delete('account', [AuthenticationController::class, 'deleteAccount']);
         Route::get('get-docs', [AuthenticationController::class, 'get_docs']);
 
         // Favorite Locations

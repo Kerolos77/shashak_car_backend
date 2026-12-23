@@ -19,7 +19,7 @@ class Purchase extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class, 'driver_id');
+        return $this->belongsTo(User::class, 'driver_id')->withTrashed();
     }
 
     public function package()

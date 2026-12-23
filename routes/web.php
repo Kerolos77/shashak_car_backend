@@ -41,9 +41,10 @@ use App\Http\Controllers\Admin\WalletTransactionController;
 
 // WebSocketsRouter::webSocket('/my-websocket', \App\MyCustomWebSocketHandler::class);
 // Broadcast::routes();
-Route::get('/account/delete/{id}', function ($id) {
-    return 'SUCCESS';
-});
+Route::get('/delete-account', [\App\Http\Controllers\AccountDeletionWebController::class, 'showForm'])->name('account.delete.form');
+Route::post('/delete-account/send-otp', [\App\Http\Controllers\AccountDeletionWebController::class, 'sendOtp'])->middleware('throttle:5,1')->name('account.delete.send_otp');
+Route::post('/delete-account/confirm', [\App\Http\Controllers\AccountDeletionWebController::class, 'confirmDeletion'])->middleware('throttle:10,1')->name('account.delete.confirm');
+Route::redirect('/account/delete/{id}', '/delete-account');
 
 Route::get('/track/{id}', [\App\Http\Controllers\PublicTrackingController::class, 'trackOrderPublic'])->name('orders.track_public');
 
